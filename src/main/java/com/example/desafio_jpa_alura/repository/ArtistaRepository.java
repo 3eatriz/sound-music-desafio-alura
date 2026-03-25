@@ -1,0 +1,8 @@
+package com.example.desafio_jpa_alura.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.example.desafio_jpa_alura.model.Artista;
+
+public interface ArtistaRepository extends JpaRepository<Artista, Long> {
+}
