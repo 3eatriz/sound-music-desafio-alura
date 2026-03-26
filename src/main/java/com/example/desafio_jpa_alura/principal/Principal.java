@@ -1,21 +1,27 @@
 package com.example.desafio_jpa_alura.principal;
 
+import java.util.Optional;
 import java.util.Scanner;
 
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.example.desafio_jpa_alura.model.Artista;
+import com.example.desafio_jpa_alura.model.Musica;
 import com.example.desafio_jpa_alura.model.TipoDoArtista;
 import com.example.desafio_jpa_alura.repository.ArtistaRepository;
+import com.example.desafio_jpa_alura.repository.MusicaRepository;
 
 public class Principal {
     private Scanner scanner = new Scanner(System.in);
 
     @Autowired
     private ArtistaRepository artistaRepository;
+    @Autowired
+    private MusicaRepository musicaRepository;
 
-    public Principal(ArtistaRepository artistaRepository) {
+    public Principal(ArtistaRepository artistaRepository, MusicaRepository musicaRepository) {
         this.artistaRepository = artistaRepository;
+        this.musicaRepository = musicaRepository;
     }
 
     public void menu() {
@@ -44,6 +50,16 @@ public class Principal {
                     break;
                 case 2:
                     cadastrarMusicas();
+                    break;
+                case 3:
+                    listarMusicas();
+                    break;
+                case 4:
+                    buscarMusicasPorArtista();
+                    break;
+                case 5:
+                    informacoesArtista();
+                    break;
                 case 0:
                     System.out.println("Saindo...");
                     break;
@@ -53,16 +69,71 @@ public class Principal {
         }
     }
 
+    private void informacoesArtista() {
+        System.out.println("*** Pesquisar dados sobre um artista ***");
+        System.out.println("Digite o nome do artista:");
+        var artistaNome = scanner.nextLine();
+        Optional<Artista> artista = artistaRepository.findByNomeContainingIgnoreCase(artistaNome);
+        if (artista.isPresent()) {
+            var artistaEncontrado = artista.get();
+            System.out.println("Artista encontrado: " + artistaEncontrado.getNome());
+            System.out.println("Tipo: " + artistaEncontrado.getTipo());
+            System.out.println("Músicas do artista:");
+            artistaEncontrado.getMusicas().forEach(musica -> 
+                System.out.println("Nome: " + musica.getNome() + " - Álbum: " + musica.getAlbum()));
+        } else {
+            System.out.println("Artista não encontrado.");
+        }
+    }
+
+    private void buscarMusicasPorArtista() {
+        System.out.println("*** Buscar músicas por artista ***");
+        System.out.println("Digite o nome do artista:");
+        var artistaNome = scanner.nextLine();
+        Optional<Artista> artista = artistaRepository.findByNomeContainingIgnoreCase(artistaNome);
+        if (artista.isPresent()) {
+            var artistaEncontrado = artista.get();
+            System.out.println("Artista encontrado: " + artistaEncontrado.getNome());
+            System.out.println("Músicas do artista:");
+            artistaEncontrado.getMusicas().forEach(musica -> 
+                System.out.println("Nome: " + musica.getNome() + " - Álbum: " + musica.getAlbum()));
+        } else {
+            System.out.println("Artista não encontrado.");
+        }
+    }
+
+    private void listarMusicas() {
+        System.out.println("*** Listar músicas ***");
+        var musicas = musicaRepository.findAll();
+        if (musicas.isEmpty()) {
+            System.out.println("Nenhuma música cadastrada.");
+        } else {
+            musicas.forEach(musica -> {
+                System.out.println("Nome: " + musica.getNome());
+                System.out.println("Album: " + musica.getAlbum());
+                System.out.println("Artista: " + musica.getArtista().getNome());
+                System.out.println("-------------------------");
+            });
+        }
+    }
+
     private void cadastrarMusicas() {
         System.out.println("*** Cadastrar músicas ***");
         do {
             System.out.println("Digite o nome da música:");
             var nome = scanner.nextLine();
             System.out.println("Digite o album da música:");
-            var tipo = scanner.nextLine();
-            var artista = new Artista(nome, TipoDoArtista.fromString(tipo));
-            artistaRepository.save(artista);
-            System.out.println("Música cadastrada com sucesso!");
+            var album = scanner.nextLine();
+            System.out.println("Digite o artista da música:");
+            var artistaNome = scanner.nextLine();
+            Optional<Artista> artista = artistaRepository.findByNomeContainingIgnoreCase(artistaNome);
+            if (artista.isPresent()) {
+                var musica = new Musica(nome, album, artista.get());
+                musicaRepository.save(musica);
+                System.out.println("Música cadastrada com sucesso!");
+            } else {
+                System.out.println("Artista não encontrado.");
+            }
             System.out.println("Deseja cadastrar outra música? (S/N)");
             var resposta = scanner.nextLine();
             if (!resposta.equalsIgnoreCase("S")) {
